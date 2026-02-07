@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ffdee9;
+      --bg2:#b5fffc;
+      --card:#ffffffcc;
+      --text:#1f2937;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 800px at 20% 20%, var(--bg1), transparent 60%),
+        radial-gradient(1200px 800px at 80% 80%, var(--bg2), transparent 60%),
+        linear-gradient(135deg,#fff,#ffe6f0,#e9fbff);
+      display:grid;
+      place-items:center;
+    }
+
+    .sky{ position:fixed; inset:0; pointer-events:none; }
+
+    .card{
+      width:min(560px,92vw);
+      padding:28px;
+      background:white;
+      border-radius:22px;
+      text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.15);
+    }
+
+    h1{ font-size:clamp(28px,4vw,42px); }
+    p{ margin-bottom:18px; }
+
+    .buttons{
+      position:relative;
+      height:90px;
+    }
+
+    button{
+      border:none;
+      padding:14px 22px;
+      border-radius:999px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      min-width:120px;
+      transition:.15s;
+    }
+
+    #yesBtn{
+      background:#ff3b7f;
+      color:#fff;
+      position:absolute;
+      left:25%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
+
+    #noBtn{
+      background:#111827;
+      color:#fff;
+      position:absolute;
+      left:75%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
+
+    .love{
+      display:none;
+      margin-top:18px;
+      font-size:26px;
+      font-weight:900;
+      color:#ff1f6a;
+    }
+
+    .heart{
+      position:absolute;
+      width:20px;
+      height:20px;
+      background:#ff3b7f;
+      transform:rotate(45deg);
+      animation:float 6s linear infinite;
+      bottom:-20px;
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width:20px;
+      height:20px;
+      background:inherit;
+      border-radius:50%;
+    }
+    .heart:before{ left:-10px; }
+    .heart:after{ top:-10px; }
+
+    @keyframes float{
+      to{ transform:translateY(-110vh) rotate(45deg); }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="card">
+  <h1>Will you be my Valentine? 💖</h1>
+  <p>Choose wisely 😄</p>
+
+  <div class="buttons" id="area">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <div class="love" id="love">
+    I LOVE YOU MORE ❤️<br>
+    <span style="font-size:16px;opacity:.8;">— from Vila 💖</span>
+  </div>
+</div>
+
+<script>
+/* -------- floating hearts -------- */
+function spawnHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}
+setInterval(spawnHeart,400);
+
+/* -------- 60 SECOND LOVE SOUND -------- */
+let audioCtx, timerId;
+
+function playLoveSound60s(){
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+
+  const endTime = audioCtx.currentTime + 60;
+
+  function chime(){
+    if(audioCtx.currentTime >= endTime) return;
+
+    const notes=[600,900];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+
+      o.type="sine";
+      o.frequency.value=f;
+
+      const t=audioCtx.currentTime + i*0.15;
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.35,t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t);
+      o.stop(t+0.4);
+    });
+
+    timerId=setTimeout(chime,2000); // repeat every 2s
+  }
+  chime();
+}
+
+/* -------- buttons logic -------- */
+const yes=document.getElementById("yesBtn");
+const no=document.getElementById("noBtn");
+const love=document.getElementById("love");
+const area=document.getElementById("area");
+
+let yScale=1,nScale=1;
+
+function moveNo(){
+  yScale+=0.08;
+  nScale=Math.max(0.3,nScale-0.1);
+
+  yes.style.transform=`translate(-50%,-50%) scale(${yScale})`;
+  no.style.transform=`translate(-50%,-50%) scale(${nScale})`;
+
+  no.style.left=Math.random()*70+15+"%";
+  no.style.top=Math.random()*60+20+"%";
+}
+
+["mouseenter","click","touchstart"].forEach(e=>{
+  no.addEventListener(e,moveNo);
+});
+
+yes.onclick=()=>{
+  playLoveSound60s();
+  area.style.display="none";
+  love.style.display="block";
+};
+</script>
+
+</body>
+</html>
